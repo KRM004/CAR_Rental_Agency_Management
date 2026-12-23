@@ -1,0 +1,3 @@
+<%@ include file="../common/header.jspf" %>
+<div class="page-head"><div><h1>Catégorie</h1></div><div class="page-actions"></div></div><section class="panel form-panel"><s:form namespace="/admin" action="categorie-enregistrer" method="post" cssClass="form-grid" theme="simple"><s:token name="categorie_enregistrer_token"/><s:hidden name="id"/><label class="field"><span>Nom de la catégorie</span><s:textfield name="nom" type="text" cssClass="input" /></label><div class="form-actions"><s:submit value="Enregistrer" cssClass="btn btn-primary"/></div></s:form></section>
+<%@ include file="../common/footer.jspf" %>

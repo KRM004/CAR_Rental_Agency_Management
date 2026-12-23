@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+*.class
+*.war
+*.log
+data/

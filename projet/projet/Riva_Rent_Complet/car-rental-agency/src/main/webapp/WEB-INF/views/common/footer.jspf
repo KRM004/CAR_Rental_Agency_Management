@@ -1,0 +1,4 @@
+</main><footer class="footer shell"><span>Riva Rent · Gestion de location</span><span>Projet Advanced Web Development</span></footer>
+<s:url value="/webjars/chart.js/4.4.8/dist/chart.umd.js" var="chartLib"/><script src="<s:property value="#chartLib"/>" defer></script>
+<s:url value="/assets/app.js" var="appJs"/><script src="<s:property value="#appJs"/>" defer></script>
+</body></html>

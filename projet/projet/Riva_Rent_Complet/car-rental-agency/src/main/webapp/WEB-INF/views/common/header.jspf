@@ -1,0 +1,51 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="s" uri="/struts-tags" %>
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riva Rent | Gestion de location</title>
+<s:url value="/assets/app.css" var="cssUrl"/><link rel="stylesheet" href="<s:property value="#cssUrl"/>">
+</head><body>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <s:url namespace="/" action="catalogue" var="homeUrl"/><s:a href="%{#homeUrl}" cssClass="brand"><span class="brand-icon">R</span><span>riva<span class="brand-accent">rent</span></span></s:a>
+    <nav class="nav" aria-label="Navigation">
+      <s:a href="%{#homeUrl}">Catalogue</s:a>
+      <s:if test="roleNom == 'ADMIN'">
+        <s:url namespace="/admin" action="dashboard" var="a1"/><s:a href="%{#a1}">Vue d’ensemble</s:a>
+        <s:url namespace="/admin" action="utilisateurs" var="a2"/><s:a href="%{#a2}">Utilisateurs</s:a>
+        <s:url namespace="/admin" action="categories" var="a3"/><s:a href="%{#a3}">Catégories</s:a>
+        <s:url namespace="/admin" action="reservations" var="a4"/><s:a href="%{#a4}">Réservations</s:a>
+        <s:url namespace="/admin" action="locations" var="a5"/><s:a href="%{#a5}">Locations</s:a>
+        <s:url namespace="/admin" action="factures" var="a6"/><s:a href="%{#a6}">Factures</s:a>
+        <s:url namespace="/admin" action="parametres" var="a7"/><s:a href="%{#a7}">Paramètres</s:a>
+        <s:url namespace="/admin" action="ml" var="a8"/><s:a href="%{#a8}">ML</s:a>
+      </s:if>
+      <s:elseif test="roleNom == 'AGENT'">
+        <s:url namespace="/agent" action="vehicules" var="g1"/><s:a href="%{#g1}">Flotte</s:a>
+        <s:url namespace="/agent" action="reservations" var="g2"/><s:a href="%{#g2}">Réservations</s:a>
+        <s:url namespace="/agent" action="locations-en-cours" var="g3"/><s:a href="%{#g3}">Retours</s:a>
+        <s:url namespace="/agent" action="maintenances" var="g4"/><s:a href="%{#g4}">Maintenances</s:a>
+        <s:url namespace="/agent" action="historique" var="g5"/><s:a href="%{#g5}">Historique</s:a>
+        <s:url namespace="/agent" action="factures" var="g6"/><s:a href="%{#g6}">Factures</s:a>
+      </s:elseif>
+      <s:elseif test="roleNom == 'CLIENT'">
+        <s:url namespace="/client" action="reservations" var="c1"/><s:a href="%{#c1}">Mes réservations</s:a>
+        <s:url namespace="/client" action="factures" var="c2"/><s:a href="%{#c2}">Mes factures</s:a>
+      </s:elseif>
+    </nav>
+    <div class="account">
+      <s:if test="courant != null">
+        <div class="account-info"><strong><s:property value="courant.nom"/></strong><small><s:property value="roleNom"/></small></div>
+        <s:form namespace="/" action="deconnexion" method="post"><s:token name="logoutToken"/><s:submit value="Déconnexion" cssClass="btn btn-dark"/></s:form>
+      </s:if>
+      <s:else>
+        <s:url namespace="/" action="login" var="loginUrl"/><s:a href="%{#loginUrl}" cssClass="btn btn-dark">Connexion</s:a>
+        <s:url namespace="/" action="inscription" var="regUrl"/><s:a href="%{#regUrl}" cssClass="btn btn-accent">Créer un compte</s:a>
+      </s:else>
+    </div>
+  </div>
+</header>
+<main class="shell main-content">
+<s:if test="flash != null"><div class="alert success" role="status"><s:property value="flash"/></div></s:if>
+<s:if test="hasActionErrors()"><div class="alert error" role="alert"><s:actionerror/></div></s:if>
+<s:if test="hasFieldErrors()"><div class="alert error" role="alert"><s:fielderror/></div></s:if>

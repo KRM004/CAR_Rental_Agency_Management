@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC "-//Apache Software Foundation//DTD Struts Configuration 6.0//EN" "https://struts.apache.org/dtds/struts-6.0.dtd">
+<struts>
+ <constant name="struts.devMode" value="false"/>
+ <constant name="struts.action.extension" value=",action"/>
+ <constant name="struts.ui.theme" value="simple"/>
+ <constant name="struts.i18n.encoding" value="UTF-8"/>
+ <constant name="struts.locale" value="fr_FR"/>
+ <constant name="struts.enable.DynamicMethodInvocation" value="false"/>
+ <constant name="struts.parameters.requireAnnotations" value="true"/>
+ <constant name="struts.allowlist.enable" value="true"/>
+ <constant name="struts.allowlist.packageNames" value="ma.uir.awd.web,ma.uir.awd.model,ma.uir.awd.metier,java.time"/>
+ <constant name="struts.multipart.maxSize" value="6291456"/>
+ <constant name="struts.action.excludePattern" value="/assets/.*,/webjars/.*,/photo/.*"/>
+ <package name="awd-base" abstract="true" extends="struts-default">
+  <interceptors>
+   <interceptor name="access" class="ma.uir.awd.web.interceptor.AccesInterceptor"/>
+   <interceptor-stack name="getStack">
+    <interceptor-ref name="access"><param name="verbe">GET</param></interceptor-ref>
+    <interceptor-ref name="defaultStack"/>
+   </interceptor-stack>
+   <interceptor-stack name="postStack">
+    <interceptor-ref name="access"><param name="verbe">POST</param></interceptor-ref>
+    <interceptor-ref name="token"/>
+    <interceptor-ref name="defaultStack">
+     <param name="actionFileUpload.maximumSize">5242880</param>
+     <param name="actionFileUpload.allowedTypes">image/jpeg,image/png</param>
+    </interceptor-ref>
+   </interceptor-stack>
+  </interceptors>
+  <default-interceptor-ref name="getStack"/>
+  <global-results>
+   <result name="login" type="redirect">/login.action</result>
+   <result name="forbidden" type="httpheader"><param name="error">403</param></result>
+   <result name="notfound" type="httpheader"><param name="error">404</param></result>
+   <result name="methodnotallowed" type="httpheader"><param name="error">405</param></result>
+   <result name="error">/WEB-INF/views/error.jsp</result>
+   <result name="refus">/WEB-INF/views/common/refus.jsp</result>
+   <result name="invalid.token">/WEB-INF/views/common/token.jsp</result>
+  </global-results>
+  <global-exception-mappings>
+   <exception-mapping exception="java.lang.Exception" result="error"/>
+  </global-exception-mappings>
+ </package>
+ <package name="awd-public" namespace="/" extends="awd-base" strict-method-invocation="true">
+  <action name="catalogue" class="ma.uir.awd.web.CatalogueAction" method="execute">
+   <result name="success">/WEB-INF/views/catalogue.jsp</result>
+   <result name="input">/WEB-INF/views/catalogue.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="vehicule" class="ma.uir.awd.web.VehiculeDetailAction" method="execute">
+   <result name="success">/WEB-INF/views/vehicule.jsp</result>
+   <result name="input" type="httpheader"><param name="error">404</param></result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="login" class="ma.uir.awd.web.LoginAction" method="input">
+   <result name="input">/WEB-INF/views/login.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="connexion" class="ma.uir.awd.web.LoginAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="admin" type="redirect">/admin/dashboard.action</result>
+   <result name="agent" type="redirect">/agent/vehicules.action</result>
+   <result name="client" type="redirect">/client/reservations.action</result>
+   <result name="input">/WEB-INF/views/login.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="inscription" class="ma.uir.awd.web.InscriptionAction" method="input">
+   <result name="input">/WEB-INF/views/inscription.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="inscrire" class="ma.uir.awd.web.InscriptionAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/login.action</result>
+   <result name="input">/WEB-INF/views/inscription.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="deconnexion" class="ma.uir.awd.web.LogoutAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/catalogue.action</result>
+   <result name="input">/WEB-INF/views/common/refus.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+ </package>
+ <package name="awd-admin" namespace="/admin" extends="awd-base" strict-method-invocation="true">
+  <action name="dashboard" class="ma.uir.awd.web.DashboardAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/dashboard.jsp</result>
+   <result name="input">/WEB-INF/views/admin/dashboard.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="utilisateurs" class="ma.uir.awd.web.UtilisateursAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/utilisateurs.jsp</result>
+   <result name="input">/WEB-INF/views/admin/utilisateurs.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="utilisateur-nouveau" class="ma.uir.awd.web.UtilisateurFormAction" method="input">
+   <result name="input">/WEB-INF/views/admin/utilisateur-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="utilisateur-modifier" class="ma.uir.awd.web.UtilisateurFormAction" method="input">
+   <result name="input">/WEB-INF/views/admin/utilisateur-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="utilisateur-enregistrer" class="ma.uir.awd.web.UtilisateurFormAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/admin/utilisateurs.action</result>
+   <result name="input">/WEB-INF/views/admin/utilisateur-form.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="utilisateur-supprimer" class="ma.uir.awd.web.UtilisateurSupprimerAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/admin/utilisateurs.action</result>
+   <result name="input">/WEB-INF/views/common/refus.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="categories" class="ma.uir.awd.web.CategoriesAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/categories.jsp</result>
+   <result name="input">/WEB-INF/views/admin/categories.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="categorie-nouvelle" class="ma.uir.awd.web.CategorieFormAction" method="input">
+   <result name="input">/WEB-INF/views/admin/categorie-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="categorie-modifier" class="ma.uir.awd.web.CategorieFormAction" method="input">
+   <result name="input">/WEB-INF/views/admin/categorie-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="categorie-enregistrer" class="ma.uir.awd.web.CategorieFormAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/admin/categories.action</result>
+   <result name="input">/WEB-INF/views/admin/categorie-form.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="categorie-supprimer" class="ma.uir.awd.web.CategorieSupprimerAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/admin/categories.action</result>
+   <result name="input">/WEB-INF/views/common/refus.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="parametres" class="ma.uir.awd.web.ParametresAction" method="input">
+   <result name="input">/WEB-INF/views/admin/parametres.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="parametres-enregistrer" class="ma.uir.awd.web.ParametresAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/admin/parametres.action</result>
+   <result name="input">/WEB-INF/views/admin/parametres.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="reservations" class="ma.uir.awd.web.ReservationsAdminAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/reservations.jsp</result>
+   <result name="input">/WEB-INF/views/admin/reservations.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="locations" class="ma.uir.awd.web.LocationsAdminAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/locations.jsp</result>
+   <result name="input">/WEB-INF/views/admin/locations.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="factures" class="ma.uir.awd.web.FacturesAdminAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/factures.jsp</result>
+   <result name="input">/WEB-INF/views/admin/factures.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="facture" class="ma.uir.awd.web.FactureAction" method="execute">
+   <result name="success">/WEB-INF/views/common/facture.jsp</result>
+   <result name="input" type="httpheader"><param name="error">404</param></result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="ml" class="ma.uir.awd.web.MLAction" method="execute">
+   <result name="success">/WEB-INF/views/admin/ml.jsp</result>
+   <result name="input">/WEB-INF/views/admin/ml.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="ml-entrainer" class="ma.uir.awd.web.EntrainementMLAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/admin/ml.action</result>
+   <result name="input">/WEB-INF/views/common/refus.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+ </package>
+ <package name="awd-agent" namespace="/agent" extends="awd-base" strict-method-invocation="true">
+  <action name="vehicules" class="ma.uir.awd.web.VehiculesAction" method="execute">
+   <result name="success">/WEB-INF/views/agent/vehicules.jsp</result>
+   <result name="input">/WEB-INF/views/agent/vehicules.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="vehicule-nouveau" class="ma.uir.awd.web.VehiculeFormAction" method="input">
+   <result name="input">/WEB-INF/views/agent/vehicule-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="vehicule-modifier" class="ma.uir.awd.web.VehiculeFormAction" method="input">
+   <result name="input">/WEB-INF/views/agent/vehicule-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="vehicule-enregistrer" class="ma.uir.awd.web.VehiculeFormAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/agent/vehicules.action</result>
+   <result name="input">/WEB-INF/views/agent/vehicule-form.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="vehicule-supprimer" class="ma.uir.awd.web.VehiculeSupprimerAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/agent/vehicules.action</result>
+   <result name="input">/WEB-INF/views/common/refus.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="maintenances" class="ma.uir.awd.web.MaintenancesAction" method="execute">
+   <result name="success">/WEB-INF/views/agent/maintenances.jsp</result>
+   <result name="input">/WEB-INF/views/agent/maintenances.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="maintenance-nouvelle" class="ma.uir.awd.web.MaintenanceAction" method="input">
+   <result name="input">/WEB-INF/views/agent/maintenance-form.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="maintenance-ouvrir" class="ma.uir.awd.web.MaintenanceAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/agent/maintenances.action</result>
+   <result name="input">/WEB-INF/views/agent/maintenance-form.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="maintenance-fin" class="ma.uir.awd.web.MaintenanceClotureAction" method="input">
+   <result name="input">/WEB-INF/views/agent/maintenance-fin.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="maintenance-cloturer" class="ma.uir.awd.web.MaintenanceClotureAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/agent/maintenances.action</result>
+   <result name="input">/WEB-INF/views/agent/maintenance-fin.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="reservations" class="ma.uir.awd.web.ReservationsAgentAction" method="execute">
+   <result name="success">/WEB-INF/views/agent/reservations.jsp</result>
+   <result name="input">/WEB-INF/views/agent/reservations.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="depart" class="ma.uir.awd.web.DepartAction" method="input">
+   <result name="input">/WEB-INF/views/agent/depart.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="confirmer-depart" class="ma.uir.awd.web.DepartAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/agent/locations-en-cours.action</result>
+   <result name="input">/WEB-INF/views/agent/depart.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="locations-en-cours" class="ma.uir.awd.web.LocationsEnCoursAction" method="execute">
+   <result name="success">/WEB-INF/views/agent/locations-en-cours.jsp</result>
+   <result name="input">/WEB-INF/views/agent/locations-en-cours.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="retour" class="ma.uir.awd.web.RetourAction" method="input">
+   <result name="input">/WEB-INF/views/agent/retour.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="confirmer-retour" class="ma.uir.awd.web.RetourAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/agent/facture.action?id=${factureId}</result>
+   <result name="input">/WEB-INF/views/agent/retour.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="historique" class="ma.uir.awd.web.HistoriqueAgentAction" method="execute">
+   <result name="success">/WEB-INF/views/agent/historique.jsp</result>
+   <result name="input">/WEB-INF/views/agent/historique.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="factures" class="ma.uir.awd.web.FacturesAgentAction" method="execute">
+   <result name="success">/WEB-INF/views/agent/factures.jsp</result>
+   <result name="input">/WEB-INF/views/agent/factures.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="facture" class="ma.uir.awd.web.FactureAction" method="execute">
+   <result name="success">/WEB-INF/views/common/facture.jsp</result>
+   <result name="input" type="httpheader"><param name="error">404</param></result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+ </package>
+ <package name="awd-client" namespace="/client" extends="awd-base" strict-method-invocation="true">
+  <action name="reservation" class="ma.uir.awd.web.ReservationAction" method="input">
+   <result name="input">/WEB-INF/views/client/reservation.jsp</result>
+   <allowed-methods>input</allowed-methods>
+  </action>
+  <action name="reserver" class="ma.uir.awd.web.ReservationAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/client/reservations.action</result>
+   <result name="input">/WEB-INF/views/client/reservation.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="annuler" class="ma.uir.awd.web.AnnulationAction" method="execute">
+   <interceptor-ref name="postStack"/>
+   <result name="success" type="redirect">/client/reservations.action</result>
+   <result name="input">/WEB-INF/views/common/refus.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="reservations" class="ma.uir.awd.web.MesReservationsAction" method="execute">
+   <result name="success">/WEB-INF/views/client/reservations.jsp</result>
+   <result name="input">/WEB-INF/views/client/reservations.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="factures" class="ma.uir.awd.web.MesFacturesAction" method="execute">
+   <result name="success">/WEB-INF/views/client/factures.jsp</result>
+   <result name="input">/WEB-INF/views/client/factures.jsp</result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+  <action name="facture" class="ma.uir.awd.web.FactureAction" method="execute">
+   <result name="success">/WEB-INF/views/common/facture.jsp</result>
+   <result name="input" type="httpheader"><param name="error">404</param></result>
+   <allowed-methods>execute</allowed-methods>
+  </action>
+ </package>
+</struts>
